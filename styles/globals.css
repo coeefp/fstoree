@@ -1,0 +1,418 @@
+/* 1. RESET E ESTILOS GERAIS */
+
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body{
+    font-family: Arial, sans-serif;
+}
+
+.header-inner-content{
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+/* 2. NAVBAR */
+
+.navbar{
+    background-color: #2c2c2c;
+    padding: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+}
+
+.navbar .header-inner-content{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo{
+    color: #0084ff;
+    font-size: 1.8rem;
+    font-weight: bold;
+}
+
+.logo span{
+    color: #fff;
+}
+
+/* MENU NORMAL */
+
+nav{
+    position: relative;
+}
+
+#MenuItems{
+    display: flex;
+    align-items: center;
+    list-style: none;
+    gap: 20px;
+}
+
+#MenuItems li{
+    color: #fff;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#MenuItems li:hover{
+    transform: translateY(-3px);
+    font-weight: bold;
+}
+
+#MenuItems li a{
+    color: #fff;
+    text-decoration: none;
+}
+
+/* ICONES */
+
+.nav-icon-container{
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.nav-icon-container img{
+    width: 28px;
+    cursor: pointer;
+}
+
+/* BOTÃO MENU */
+
+.menu-button{
+    display: block;
+    cursor: pointer;
+}
+
+/* HEADER */
+
+header{
+    background-image: radial-gradient(#fff, #c7c7c7);
+    padding: 50px 0;
+}
+
+.header-bottom-side{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+}
+
+.header-bottom-side-left{
+    flex: 1;
+}
+
+.header-bottom-side-left h2{
+    font-size: 3rem;
+    line-height: 3.2rem;
+    margin-bottom: 1.5rem;
+}
+
+.header-bottom-side-left p{
+    line-height: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.header-bottom-side-left button{
+    background-color: #0084ff;
+    border: none;
+    cursor: pointer;
+    padding: 0.8rem 3rem;
+    border-radius: 9999px;
+    color: #fff;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.header-bottom-side-left button:hover{
+    background-color: #004c94;
+}
+
+.header-bottom-side-right{
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.header-bottom-side-right img{
+    width: 100%;
+    max-width: 500px;
+}
+
+/* PRODUTOS */
+
+.page-inner-content{
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 3rem 1rem;
+}
+
+.section-title{
+    text-align: center;
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+}
+
+.subtitle-underline{
+    width: 100px;
+    height: 5px;
+    background: #0084ff;
+    border-radius: 9999px;
+    margin: 8px auto 40px auto;
+}
+
+/* GRID */
+
+.cols.cols-4{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 25px;
+}
+
+/* PRODUTO */
+
+.product{
+    transition: 0.2s;
+    cursor: pointer;
+}
+
+.product:hover{
+    transform: translateY(-5px);
+}
+
+.product img{
+    width: 100%;
+    border-radius: 10px;
+}
+
+.product-name{
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.rate{
+    color: #0084ff;
+    font-size: 1.3rem;
+}
+
+.product-price{
+    font-weight: bold;
+}
+
+/* TEXTO PRODUTOS */
+
+.product-name,
+.product-price,
+.rate{
+    overflow: hidden;
+    font-size: 0.9rem;
+}
+
+/* TESTIMONIALS */
+
+.testimonials{
+    display: flex;
+    padding: 4rem 1rem;
+    justify-content: space-evenly;
+}
+
+.testimonial{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-basis: 30%;
+    text-align: center;
+    box-shadow: 0 0 15px #afafaf;
+    padding: 1rem;
+    border-radius: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.testimonial:hover{
+    transform: translateY(-5px);
+}
+
+/* FOOTER */
+
+.footer-content{
+    display: flex;
+    align-items: center;
+    color: #8f8f8f;
+    padding: 4rem 1rem;
+    gap: 2rem;
+}
+
+.download-options>*{
+    margin: 1rem 0;
+}
+
+.download-options>p:first-child{
+    font-weight: bold;
+    color: #fff;
+}
+
+.download-options>div{
+    display: flex;
+}
+
+.download-options>div img{
+    width: 130px;
+}
+
+.logo-footer{
+    text-align: center;
+}
+
+.links-footer h3{
+    color: #fff;
+    margin-bottom: 0.8rem;
+}
+
+.links-footer ul{
+    list-style: none;
+}
+
+.links-footer ul li{
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+}
+
+.copyright{
+    color: white;
+    padding: 2rem;
+    text-align: center;
+}
+
+/* SMART BAND */
+
+.gray-background{
+    background-color: #2c2c2c;
+    padding: 4rem 1rem;
+    color: white;
+}
+
+.exclusive-container{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    flex-direction: row;
+}
+
+/* ========================= */
+/* RESPONSIVIDADE */
+/* ========================= */
+
+@media (max-width: 800px){
+
+    .header-bottom-side{
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .header-bottom-side-left h2{
+        font-size: 2.2rem;
+    }
+
+    .cols.cols-4{
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .exclusive-container{
+        flex-direction: column-reverse;
+        text-align: center;
+    }
+
+    .footer-content{
+        display: inline;
+        font-size: 0.8rem;
+    }
+
+    .logo-footer>div{
+        padding: 1rem;
+    }
+
+    .download-options>div{
+        display: inline;
+    }
+
+    .download-options>div img{
+        width: 120px;
+    }
+
+    .copyright{
+        font-size: 0.8rem;
+    }
+
+    /* MENU MOBILE */
+
+    #MenuItems{
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: 60px;
+        right: 0;
+        background-color: #2c2c2c;
+        width: 220px;
+        border-radius: 10px;
+        overflow: hidden;
+        z-index: 99999;
+        padding: 10px 0;
+    }
+
+    #MenuItems.show-menu{
+        display: flex;
+    }
+
+    #MenuItems li{
+        padding: 1rem;
+        text-align: center;
+        width: 100%;
+    }
+}
+
+/* MOBILE PEQUENO */
+
+@media (max-width: 500px){
+
+    .cols.cols-4{
+        grid-template-columns: 1fr;
+    }
+
+    .section-title{
+        font-size: 1.3rem;
+    }
+}
+
+/* ================================================================= */
+/* AJUSTE EXCLUSIVO PARA O CLIQUE DO MOUSE NO COMPUTADOR (MANTÉM O LAYOUT) */
+/* ================================================================= */
+@media (min-width: 801px) {
+    /* Altera a estrutura apenas se a classe .show-menu estiver ativa pelo clique no PC */
+    #MenuItems.show-menu {
+        flex-direction: column;
+        position: absolute;
+        top: 45px;
+        right: 0;
+        background-color: #2c2c2c;
+        width: 200px;
+        border-radius: 8px;
+        padding: 10px 0;
+        box-shadow: 0px 4px 12px rgba(0,0,0,0.4);
+    }
+
+    #MenuItems.show-menu li {
+        padding: 12px;
+        text-align: center;
+        width: 100%;
+    }
+}

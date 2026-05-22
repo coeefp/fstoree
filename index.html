@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FSTORE | COMPRAS</title>
+
+    <link rel="stylesheet" href="styles/globals.css">
+
+    <style>
+        /* Container para alinhar os botões lado a lado */
+        .product-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-comprar {
+            background-color: #2c7d9b;
+            color: white;
+            border: none;
+            padding: 8px 10px;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 5px;
+            flex: 1; /* Faz os botões dividirem o espaço igualmente */
+            font-size: 13px;
+            transition: background 0.3s;
+        }
+
+        .btn-comprar:hover {
+            background-color: #128c7e;
+        }
+
+        /* Cor diferenciada para o botão do carrinho */
+        .btn-add-carrinho {
+            background-color: #444;
+        }
+
+        .btn-add-carrinho:hover {
+            background-color: #222;
+        }
+
+        /* Janela flutuante (Modal) do QR Code */
+        .modal-qrcode {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-conteudo {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            position: relative;
+            max-width: 300px;
+            width: 90%;
+        }
+
+        .modal-conteudo img {
+            width: 100%;
+            height: auto;
+            margin-top: 10px;
+        }
+
+        .fechar-modal {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #333;
+            font-weight: bold;
+        }
+
+        /* Botões de Ação do Modal */
+        .modal-botoes {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-modal {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            flex: 1;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .btn-confirmar {
+            background-color: #128c7e;
+            color: white;
+        }
+
+        .btn-confirmar:hover {
+            background-color: #0e6f63;
+        }
+
+        .btn-cancelar {
+            background-color: #d9534f;
+            color: white;
+        }
+
+        .btn-cancelar:hover {
+            background-color: #c9302c;
+        }
+
+        /* Ícone do Carrinho Flutuante no Canto Inferior Direito */
+        .carrinho-flutuante {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #2c7d9b;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+            z-index: 999;
+            font-size: 24px;
+        }
+
+        .contador-carrinho {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ff0000;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Barra Lateral do Carrinho (Sidebar) */
+        .carrinho-sidebar {
+            position: fixed;
+            top: 0;
+            right: -350px;
+            width: 350px;
+            height: 100%;
+            background-color: #fff;
+            box-shadow: -5px 0px 15px rgba(0, 0, 0, 0.2);
+            transition: right 0.3s ease;
+            z-index: 1011;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+            font-family: sans-serif;
+            color: #333;
+        }
+
+        .carrinho-sidebar.ativo {
+            right: 0;
+        }
+
+        .carrinho-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .fechar-carrinho {
+            font-size: 32px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #333;
+            padding: 5px 10px;
+        }
+
+        /* Correção para telas de celulares ficarem perfeitamente alinhadas */
+        @media (max-width: 450px) {
+            .carrinho-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+            .carrinho-header {
+                padding-top: 10px;
+            }
+            .fechar-carrinho {
+                font-size: 36px; /* Aumenta o tamanho do X no celular para facilitar o clique */
+            }
+        }
+
+        .itens-carrinho {
+            flex: 1;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .item-no-carrinho {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f9f9f9;
+        }
+
+        .item-detalhes {
+            flex: 1;
+            padding-left: 10px;
+        }
+
+        .item-nome {
+            font-weight: bold;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .item-preco {
+            color: #555;
+            margin: 5px 0 0 0;
+            font-size: 13px;
+        }
+
+        .remover-item {
+            color: #ff0000;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+            background: none;
+            border: none;
+        }
+
+        .carrinho-footer {
+            border-top: 2px solid #eee;
+            padding-top: 15px;
+        }
+
+        .total-container {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .btn-finalizar {
+            background-color: #2c7d9b;
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            font-weight: bold;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-finalizar:hover {
+            background-color: #128c7e;
+        }
+
+        /* Seção de Comentários / Depoimentos */
+        .reviews-section {
+            background-color: #f9f9f9;
+            padding: 50px 0;
+            margin-top: 40px;
+        }
+
+        .reviews-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .review-card {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            flex: 1;
+            min-width: 250px;
+            text-align: center;
+        }
+
+        .review-stars {
+            color: #ff9800;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .review-text {
+            font-style: italic;
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .review-author {
+            font-weight: bold;
+            color: #2c7d9b;
+            font-size: 15px;
+        }
+
+        /* Novo Rodapé Escuro Completo */
+        .footer-completo {
+            background-color: #222222;
+            color: #ffffff;
+            padding: 40px 0 20px 0;
+            font-family: sans-serif;
+        }
+
+        .footer-conteudo {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .footer-coluna {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .footer-coluna h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .footer-coluna p {
+            font-size: 13px;
+            color: #cccccc;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .footer-coluna ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .footer-coluna ul li {
+            font-size: 13px;
+            color: #cccccc;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .footer-coluna ul li:hover {
+            color: #2c7d9b;
+        }
+
+        .app-badges {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .app-badges img {
+            height: 35px;
+            cursor: pointer;
+        }
+
+        .footer-logo-box {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .footer-logo-box h2 {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .footer-logo-box h2 span {
+            color: #2c7d9b;
+        }
+
+        .footer-linha {
+            border: 0;
+            border-top: 1px solid #444444;
+            margin-bottom: 20px;
+        }
+
+        .footer-copyright-texto {
+            text-align: center;
+            font-size: 13px;
+            color: #aaaaaa;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <div class="header-inner-content">
+
+        <h1 class="logo">F<span>STORE</span></h1>
+
+        <nav>
+            <ul id="MenuItems">
+                <li>Início</li>
+                <li><a href="#produtos">Produtos</a></li>
+                <li>Sobre</li>
+                <li><a href="https://wa.me/5521968538245" target="_blank">Contato</a></li>
+                <li><a href="cadastro.html">Conta</a></li>
+            </ul>
+        </nav>
+
+        <div class="nav-icon-container">
+            <img src="images/cart.png" alt="Carrinho" onclick="toggleCarrinho()" style="cursor: pointer;">
+            <img src="images/menu.png" class="menu-button" alt="Menu">
+        </div>
+
+    </div>
+</div>
+
+<header>
+    <div class="header-inner-content">
+
+        <div class="header-bottom-side">
+
+            <div class="header-bottom-side-left">
+                <h2>Tudo Que Você Precisa Em Um Só Lugar!</h2>
+
+                <p>
+                    Explore o futuro da moda com calçados e eletrônicos:
+                    conforto, tecnologia e estilo em cada passo.
+                </p>
+
+                <button>Ver Agora →</button>
+            </div>
+
+            <div class="header-bottom-side-right">
+                <img src="images/dois-sapatos.png">
+            </div>
+
+        </div>
+
+    </div>
+</header>
+
+<div class="page-inner-content" id="produtos">
+
+    <h3 class="section-title">Produtos Selecionados</h3>
+    <div class="subtitle-underline"></div>
+
+    <div class="cols cols-4">
+
+        <div class="product">
+            <img src="images/products/product-4.png">
+            <p class="product-name">Combo Gamer Meetion</p>
+            <p class="rate">★★★★★</p>
+            <p class="product-price">4,000.00 <span>BRL</span></p>
+            <div class="product-buttons">
+                <button class="btn-comprar btn-add-carrinho" onclick="adicionarAoCarrinho('Combo Gamer Meetion', 4000.00)">+ Carrinho</button>
+                <button class="btn-comprar" onclick="abrirQRCode()">Comprar</button>
+            </div>
+        </div>
+
+        <div class="product">
+            <img src="images/products/product-5.png">
+            <p class="product-name">GeForce GTX 1650</p>
+            <p class="rate">★★★★★</p>
+            <p class="product-price">1,399.00 <span>BRL</span></p>
+            <div class="product-buttons">
+                <button class="btn-comprar btn-add-carrinho" onclick="adicionarAoCarrinho('GeForce GTX 1650', 1399.00)">+ Carrinho</button>
+                <button class="btn-comprar" onclick="abrirQRCode()">Comprar</button>
+            </div>
+        </div>
+
+        <div class="product">
+            <img src="images/products/product-6.png">
+            <p class="product-name">Dualsense PS5</p>
+            <p class="rate">★★★★★</p>
+            <p class="product-price">1,000.00 <span>BRL</span></p>
+            <div class="product-buttons">
+                <button class="btn-comprar btn-add-carrinho" onclick="adicionarAoCarrinho('Dualsense PS5', 1000.00)">+ Carrinho</button>
+                <button class="btn-comprar" onclick="abrirQRCode()">Comprar</button>
+            </div>
+        </div>
+
+        <div class="product">
+            <img src="images/products/product-7.png">
+            <p class="product-name">Cadeira Gamer</p>
+            <p class="rate">★★★★★</p>
+            <p class="product-price">2,999.00 <span>BRL</span></p>
+            <div class="product-buttons">
+                <button class="btn-comprar btn-add-carrinho" onclick="adicionarAoCarrinho('Cadeira Gamer', 2999.00)">+ Carrinho</button>
+                <button class="btn-comprar" onclick="abrirQRCode()">Comprar</button>
+            </div>
+        </div>
+
+        <div class="product">
+            <img src="images/products/product-8.png">
+            <p class="product-name">Iphone 14 Pro Max</p>
+            <p class="rate">★★★★★</p>
+            <p class="product-price">4,299.00 <span>BRL</span></p>
+            <div class="product-buttons">
+                <button class="btn-comprar btn-add-carrinho" onclick="adicionarAoCarrinho('Iphone 14 Pro Max', 4299.00)">+ Carrinho</button>
+                <button class="btn-comprar" onclick="abrirQRCode()">Comprar</button>
+            </div>
+        </div>
+
+        <div class="product">
+            <img src="images/products/product-9.png">
+            <p class="product-name">Samsung Galaxy S23 1TB</p>
+            <p class="rate">★★★★★</p>
+            <p class="product-price">6,550.00 <span>BRL</span></p>
+            <div class="product-buttons">
+                <button class="btn-comprar btn-add-carrinho" onclick="adicionarAoCarrinho('Samsung Galaxy S23 1TB', 6550.00)">+ Carrinho</button>
+                <button class="btn-comprar" onclick="abrirQRCode()">Comprar</button>
+            </div>
+        </div>
+
+        <div class="product">
+            <img src="images/products/product-10.png">
+            <p class="product-name">Celular Gamer</p>
+            <p class="rate">★★★★★</p>
+            <p class="product-price">3,999.00 <span>BRL</span></p>
+            <div class="product-buttons">
+                <button class="btn-comprar btn-add-carrinho" onclick="adicionarAoCarrinho('Celular Gamer', 3999.00)">+ Carrinho</button>
+                <button class="btn-comprar" onclick="abrirQRCode()">Comprar</button>
+            </div>
+        </div>
+
+        <div class="product">
+            <img src="images/products/product-11.png">
+            <p class="product-name">Xiaomi 12S Ultra 5G 256gb</p>
+            <p class="rate">★★★★★</p>
+            <p class="product-price">4,200.00 <span>BRL</span></p>
+            <div class="product-buttons">
+                <button class="btn-comprar btn-add-carrinho" onclick="adicionarAoCarrinho('Xiaomi 12S Ultra 5G 256gb', 4200.00)">+ Carrinho</button>
+                <button class="btn-comprar" onclick="abrirQRCode()">Comprar</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="page-inner-content">
+
+    <h3 class="section-title">Camisas</h3>
+    <div class="subtitle-underline"></div>
+
+    <div class="cols cols-4">
+
+        <div class="product">
+            <img src="images/brasil20.png">
+            <p class="product-name">Camisa Brasil</p>
+            <p class="rate">★★★★★</p>
+            <p class="product-price">400,00 <span>BRL</span></p>
+            <div class="product-buttons">
+                <button class="btn-comprar btn-add-carrinho" onclick="adicionarAoCarrinho('Camisa Brasil', 400.00)">+ Carrinho</button>
+                <button class="btn-comprar" onclick="abrirQRCode()">Comprar</button>
+            </div>
+        </div>
+
+        <div class="product">
+            <img src="images/flamengo266.png">
+            <p class="product-name">Camisa Flamengo</p>
+            <p class="rate">★★★★★</p>
+            <p class="product-price">399,00 <span>BRL</span></p>
+            <div class="product-buttons">
+                <button class="btn-comprar btn-add-carrinho" onclick="adicionarAoCarrinho('Camisa Flamengo', 399.00)">+ Carrinho</button>
+                <button class="btn-comprar" onclick="abrirQRCode()">Comprar</button>
+            </div>
+        </div>
+
+        <div class="product">
+            <img src="images/fluminense.png">
+            <p class="product-name">Camisa Fluminense</p>
+            <p class="rate">★★★★★</p>
+            <p class="product-price">250,00 <span>BRL</span></p>
+            <div class="product-buttons">
+                <button class="btn-comprar btn-add-carrinho" onclick="adicionarAoCarrinho('Camisa Fluminense', 250.00)">+ Carrinho</button>
+                <button class="btn-comprar" onclick="abrirQRCode()">Comprar</button>
+            </div>
+        </div>
+
+        <div class="product">
+            <img src="images/vasco.png">
+            <p class="product-name">Camisa Vasco</p>
+            <p class="rate">★★★★★</p>
+            <p class="product-price">169,00 <span>BRL</span></p>
+            <div class="product-buttons">
+                <button class="btn-comprar btn-add-carrinho" onclick="adicionarAoCarrinho('Camisa Vasco', 169.00)">+ Carrinho</button>
+                <button class="btn-comprar" onclick="abrirQRCode()">Comprar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="reviews-section">
+    <div class="page-inner-content">
+        <h3 class="section-title">O Que Nossos Clientes Dizem</h3>
+        <div class="subtitle-underline"></div>
+        
+        <div class="reviews-container">
+            <div class="review-card">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">"Site maneiro demais! Comprei o combo gamer e chegou tudo certinho antes do prazo. Muito confiável."</p>
+                <p class="review-author">Lucas Silva</p>
+            </div>
+
+            <div class="review-card">
+                <div class="review-stars">★★★★☆</div>
+                <p class="review-text">"Muito bom o atendimento e os produtos. Só demorou um pouquinho a atualização do código de rastreio, mas valeu muito a pena."</p>
+                <p class="review-author">Jorge Jesus</p>
+            </div>
+
+            <div class="review-card">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">"A camisa do Flamengo é top de linha! O sistema de pagamento por QR Code funcionou perfeitamente direto pelo celular."</p>
+                <p class="review-author">Bruno Henrique</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer-completo">
+    <div class="page-inner-content">
+        <div class="footer-conteudo">
+            
+            <div class="footer-coluna">
+                <h3>Baixe nossa aplicação</h3>
+                <p>Baixe nossa aplicação para Android e iOS</p>
+                <div class="app-badges">
+                    <img src="images/app-store.png" alt="Download on the App Store">
+                    <img src="images/play-store.png" alt="Get it on Google Play">
+                </div>
+            </div>
+
+            <div class="footer-coluna footer-logo-box">
+                <h2>F<span>STORE</span></h2>
+                <p>Nosso objetivo é oferecer produtos de alta qualidade que transformam o seu dia a dia</p>
+            </div>
+
+            <div class="footer-coluna">
+                <h3>Links úteis</h3>
+                <ul>
+                    <li>Cupons</li>
+                    <li>Blog Post</li>
+                    <li>Políticas</li>
+                    <li>Torne-se afiliado</li>
+                </ul>
+            </div>
+
+        </div>
+        
+        <hr class="footer-linha">
+        <p class="footer-copyright-texto">Copyright 2026 - FSTORE - Todos Direitos Reservados</p>
+    </div>
+</footer>
+
+<div class="carrinho-flutuante" onclick="toggleCarrinho()">
+    🛒
+    <span class="contador-carrinho" id="contagem">0</span>
+</div>
+
+<div id="sidebarCarrinho" class="carrinho-sidebar">
+    <div class="carrinho-header">
+        <h3>Seu Carrinho</h3>
+        <span class="fechar-carrinho" onclick="toggleCarrinho()">&times;</span>
+    </div>
+    <div class="itens-carrinho" id="listaItens">
+    </div>
+    <div class="carrinho-footer">
+        <div class="total-container">
+            <span>Total:</span>
+            <span id="valorTotal">0,00 BRL</span>
+        </div>
+        <button class="btn-finalizar" onclick="finalizarCompra()">Finalizar Compras</button>
+    </div>
+</div>
+
+<div id="modalQR" class="modal-qrcode">
+    <div class="modal-conteudo">
+        <span class="fechar-modal" onclick="fecharQRCode()">&times;</span>
+        <h3>Escaneie para Pagar</h3>
+        <img src="images/IMG_3813.jpeg" alt="QR Code de Pagamento">
+        <h3>Verifique o nome antes de efetuar o pagamento</h3>
+        
+        <div class="modal-botoes">
+            <button class="btn-modal btn-confirmar" onclick="confirmarPagamento()">Confirmar Pagamento</button>
+            <button class="btn-modal btn-cancelar" onclick="fecharQRCode()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+
+const navbar = document.querySelector("#MenuItems");
+const menuButton = document.querySelector(".menu-button");
+
+menuButton.addEventListener("click", () => {
+    navbar.classList.toggle("show-menu");
+});
+
+let carrinho = [];
+let total = 0;
+
+function toggleCarrinho() {
+    const sidebar = document.getElementById('sidebarCarrinho');
+    sidebar.classList.toggle('ativo');
+}
+
+function adicionarAoCarrinho(nome, preco) {
+
+    carrinho.push({
+        nome: nome,
+        preco: preco
+    });
+
+    total += preco;
+
+    atualizarInterfaceCarrinho();
+}
+
+function removerDoCarrinho(index) {
+
+    total -= carrinho[index].preco;
+
+    carrinho.splice(index, 1);
+
+    atualizarInterfaceCarrinho();
+}
+
+function atualizarInterfaceCarrinho() {
+
+    document.getElementById('contagem').innerText =
+    carrinho.length;
+
+    document.getElementById('valorTotal').innerText =
+    total.toFixed(2).replace('.', ',') + ' BRL';
+
+    const lista =
+    document.getElementById('listaItens');
+
+    lista.innerHTML = '';
+
+    carrinho.forEach((item, index) => {
+
+        const itemDiv =
+        document.createElement('div');
+
+        itemDiv.className =
+        'item-no-carrinho';
+
+        itemDiv.innerHTML = `
+
+            <div class="item-detalhes">
+
+                <p class="item-nome">
+                ${item.nome}
+                </p>
+
+                <p class="item-preco">
+                ${item.preco.toFixed(2).replace('.', ',')} BRL
+                </p>
+
+            </div>
+
+            <button class="remover-item"
+            onclick="removerDoCarrinho(${index})">
+
+            &times;
+
+            </button>
+
+        `;
+
+        lista.appendChild(itemDiv);
+
+    });
+}
+
+function finalizarCompra() {
+
+    if (carrinho.length === 0) {
+
+        alert('Seu carrinho está vazio!');
+
+        return;
+    }
+
+    toggleCarrinho();
+
+    abrirQRCode();
+}
+
+function abrirQRCode() {
+
+    document.getElementById('modalQR')
+    .style.display = 'flex';
+}
+
+function fecharQRCode() {
+
+    document.getElementById('modalQR')
+    .style.display = 'none';
+}
+
+function confirmarPagamento() {
+    alert('Pagamento confirmado com sucesso!');
+    fecharQRCode();
+    
+    carrinho = [];
+    total = 0;
+    atualizarInterfaceCarrinho();
+}
+
+window.onclick = function(event) {
+
+    var modal =
+    document.getElementById('modalQR');
+
+    if (event.target == modal) {
+
+        modal.style.display = 'none';
+    }
+}
+
+</script>
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+<style>
+    :root {
+        --bg-support: #12181f;
+        --border-support: #223141;
+        --border-focus-support: #2c7d9b;
+        --text-pri-support: #ffffff;
+        --text-sec-support: #94a3b8;
+        --primary-support: #2c7d9b;
+        --surface-sec-support: #18222c;
+    }
+
+    .support-widget-store {
+        position: fixed;
+        bottom: 90px;
+        right: 10px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background-color: var(--bg-support);
+        border: 1px solid var(--border-support);
+        padding: 10px 16px;
+        border-radius: 30px;
+        cursor: pointer;
+        text-decoration: none;
+        color: var(--text-pri-support);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+        transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+        z-index: 9999;
+        font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .support-widget-store:hover {
+        border-color: var(--border-focus-support);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px -5px rgba(44, 125, 155, 0.3);
+    }
+
+    .support-icon-wrapper-store {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--surface-sec-support);
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid var(--border-support);
+    }
+
+    .support-icon-wrapper-store i {
+        font-size: 20px;
+        color: var(--primary-support);
+    }
+
+    .support-badge-store {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 10px;
+        height: 10px;
+        background-color: #10b981;
+        border: 2px solid var(--bg-support);
+        border-radius: 50%;
+    }
+
+    .support-text-store {
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+    }
+
+    .support-label-store {
+        font-size: 11px;
+        color: var(--text-sec-support);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        line-height: 1;
+        margin-bottom: 2px;
+    }
+
+    .support-title-store {
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1;
+    }
+
+    @media(max-width: 800px){
+
+        .support-widget-store{
+            bottom: 95px;
+            right: 10px;
+            padding: 10px;
+        }
+
+        .support-text-store{
+            display: none;
+        }
+    }
+</style>
+
+<a href="mailto:felipejoaquimdacosta725@gmail.com?subject=Suporte%20FSTORE%20-%20Loja&body=Olá,%20estou%20navegando%20na%20loja%20e%20gostaria%20de%20tirar%20uma%20dúvida%20sobre%20um%20produto." class="support-widget-store" title="Falar com o suporte">
+    <div class="support-icon-wrapper-store">
+        <i class='bx bx-bot'></i>
+        <span class="support-badge-store"></span>
+    </div>
+    <div class="support-text-store">
+        <span class="support-label-store">
+            Suporte Técnico
+        </span>
+        <span class="support-title-store">
+            Precisa de Ajuda?
+        </span>
+    </div>
+</a>
+</body>
+</html>
